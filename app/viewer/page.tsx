@@ -43,6 +43,18 @@ const FEATURE_CARDS = [
     ),
     accent: "from-emerald-50/70 to-white border-emerald-100 hover:border-emerald-200 shadow-emerald-100/60",
   },
+  {
+    href: "/viewer/material",
+    title: "Stok Material dan Alat",
+    desc: "Pantau stok, rekapan, dan riwayat material serta alat tanpa mengubah data.",
+    iconBg: "bg-amber-100 text-amber-700",
+    icon: (
+      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M20 7.5 12 3 4 7.5m16 0v9L12 21l-8-4.5v-9m16 0-8 4.5m-8-4.5 8 4.5m0 0V21" />
+      </svg>
+    ),
+    accent: "from-amber-50/70 to-white border-amber-100 hover:border-amber-200 shadow-amber-100/60",
+  },
 ];
 
 export default function ViewerDashboardPage() {

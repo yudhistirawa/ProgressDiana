@@ -14,25 +14,25 @@ const button = "rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-whi
 const secondary = "rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm hover:bg-neutral-50 disabled:opacity-50";
 type Action = { type: MovementType; material?: Material; original?: MaterialMovement };
 
-export default function MaterialModule({ admin = false, lockedToSampoerna = false }: { admin?: boolean; lockedToSampoerna?: boolean }) {
+export default function MaterialModule({ admin = false, lockedToSampoerna = false, readOnly = false }: { admin?: boolean; lockedToSampoerna?: boolean; readOnly?: boolean }) {
   const [project, setProject] = useState<MaterialProject | null>(lockedToSampoerna ? "sampoerna" : null);
   const [category, setCategory] = useState<StockCategory>("material");
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-rose-50/30 text-neutral-900">
       <header className="border-b bg-white px-4 py-4 shadow-sm">
         <div className="mx-auto flex max-w-7xl items-center gap-4">
-          <Link href={admin ? "/admin/dashboard" : "/dashboard"} className={secondary}>← Beranda</Link>
-          <div><h1 className="text-xl font-semibold">Stok Material dan Alat</h1><p className="text-xs text-neutral-500">{admin ? "Kelola stok, stok masuk, koreksi, dan rekap material serta alat" : "Catat pemakaian dan pantau sisa material dan alat"}</p></div>
+          <Link href={admin ? "/admin/dashboard" : readOnly ? "/viewer" : "/dashboard"} className={secondary}>← Beranda</Link>
+          <div><h1 className="text-xl font-semibold">Stok Material dan Alat</h1><p className="text-xs text-neutral-500">{admin ? "Kelola stok, stok masuk, koreksi, dan rekap material serta alat" : readOnly ? "Lihat stok, rekapan, dan riwayat material serta alat" : "Catat pemakaian dan pantau sisa material dan alat"}</p></div>
         </div>
       </header>
       <div className="mx-auto grid max-w-7xl gap-5 px-4 py-6 md:grid-cols-[220px_minmax(0,1fr)]">
         <aside className="self-start rounded-2xl bg-white p-4 shadow-sm ring-1 ring-neutral-200">
-          <p className="mb-3 text-sm font-semibold">Menu Utama <span className="text-xs text-red-600">{admin ? "Admin" : "Petugas"}</span></p>
+          <p className="mb-3 text-sm font-semibold">Menu Utama <span className="text-xs text-red-600">{admin ? "Admin" : readOnly ? "Viewer" : "Petugas"}</span></p>
           <nav className="grid gap-2 text-sm">
-            <Link className={secondary} href={admin ? "/admin/dashboard" : "/dashboard"}>Home</Link>
-            <Link className={secondary} href={admin ? "/admin/planning" : "/dashboard/planning"}>Planning</Link>
-            <Link className={secondary} href={admin ? "/admin/laporan-progres" : "/dashboard/laporan-progres"}>Laporan Progres</Link>
-            <Link className={button} href={admin ? "/admin/material" : "/dashboard/material"} aria-current="page">Stok Material dan Alat</Link>
+            <Link className={secondary} href={admin ? "/admin/dashboard" : readOnly ? "/viewer" : "/dashboard"}>Home</Link>
+            <Link className={secondary} href={admin ? "/admin/planning" : readOnly ? "/viewer/planning" : "/dashboard/planning"}>Planning</Link>
+            <Link className={secondary} href={admin ? "/admin/laporan-progres" : readOnly ? "/viewer/laporan-progress" : "/dashboard/laporan-progres"}>Laporan Progres</Link>
+            <Link className={button} href={admin ? "/admin/material" : readOnly ? "/viewer/material" : "/dashboard/material"} aria-current="page">Stok Material dan Alat</Link>
             {admin && <Link className={secondary} href="/admin/data-harian">Data Masuk Harian</Link>}
           </nav>
         </aside>
@@ -41,14 +41,14 @@ export default function MaterialModule({ admin = false, lockedToSampoerna = fals
             <div><h2 className="font-semibold">{lockedToSampoerna ? "Proyek aktif" : "Pilih proyek"}</h2><p className="text-xs text-neutral-500">{lockedToSampoerna ? "Akun Anda khusus untuk Proyek DR Sampurna." : "Stok dan riwayat terpisah untuk setiap proyek."}</p></div>
             <div className="flex flex-wrap gap-2">{MATERIAL_PROJECTS.filter(p => !lockedToSampoerna || p.key === "sampoerna").map(p => <button key={p.key} aria-pressed={project === p.key} onClick={() => setProject(p.key)} className={project === p.key ? button : secondary}>{p.label}</button>)}</div>
           </section>
-          {project ? <><div className="flex flex-wrap gap-2" aria-label="Jenis stok">{(["material", "alat"] as StockCategory[]).map(kind => <button key={kind} aria-pressed={category === kind} className={category === kind ? button : secondary} onClick={() => setCategory(kind)}>{kind === "alat" ? "Alat" : "Material"}</button>)}</div><MaterialWorkspace key={`${project}-${category}`} project={project} admin={admin} category={category} /></> : <div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-12 text-center text-neutral-500">Pilih proyek untuk menampilkan stok material dan alat.</div>}
+          {project ? <><div className="flex flex-wrap gap-2" aria-label="Jenis stok">{(["material", "alat"] as StockCategory[]).map(kind => <button key={kind} aria-pressed={category === kind} className={category === kind ? button : secondary} onClick={() => setCategory(kind)}>{kind === "alat" ? "Alat" : "Material"}</button>)}</div><MaterialWorkspace key={`${project}-${category}`} project={project} admin={admin} readOnly={readOnly} category={category} /></> : <div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-12 text-center text-neutral-500">Pilih proyek untuk menampilkan stok material dan alat.</div>}
         </main>
       </div>
     </div>
   );
 }
 
-function MaterialWorkspace({ project, admin, category }: { project: MaterialProject; admin: boolean; category: StockCategory }) {
+function MaterialWorkspace({ project, admin, readOnly, category }: { project: MaterialProject; admin: boolean; readOnly: boolean; category: StockCategory }) {
   const [materials, setMaterials] = useState<Material[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"stock" | "recap">("stock");
@@ -145,11 +145,11 @@ function MaterialWorkspace({ project, admin, category }: { project: MaterialProj
       <div className="flex flex-wrap gap-3"><input aria-label={label("Cari material", category)} placeholder={label("Cari nama material...", category)} value={search} onChange={e => setSearch(e.target.value)} className={`${field} sm:max-w-xs`} /><button className={secondary} disabled={loading} onClick={() => { setError(""); void loadStock(); }}>Refresh stok</button></div>
       <p className="text-xs text-neutral-500">{label("Saldo stok saat ini. Jumlah mengikuti satuan masing-masing material.", category)}</p>
       {loading ? <p role="status" className="p-8 text-center">Memuat stok...</p> : stock.length === 0 ? <p className="p-8 text-center text-neutral-500">{materials.length ? label("Material tidak ditemukan.", category) : admin ? label("Belum ada material. Tambahkan material dan stok awal terlebih dahulu.", category) : label("Admin belum menambahkan material untuk proyek ini.", category)}</p> : <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-sm">
-        <thead className="bg-neutral-50"><tr>{[label("Material", category), "Stok awal*", "Masuk*", "Dipakai*", "Sisa", "Foto terakhir", "Aksi"].map(h => <th key={h} className="p-3">{h}</th>)}</tr></thead>
+        <thead className="bg-neutral-50"><tr>{[label("Material", category), "Stok awal*", "Masuk*", "Dipakai*", "Sisa", "Foto terakhir", ...(!readOnly ? ["Aksi"] : [])].map(h => <th key={h} className="p-3">{h}</th>)}</tr></thead>
         <tbody>{stock.map(m => <tr key={m.id} className="border-t border-neutral-100">
           <td className="p-3"><span className="font-semibold">{m.name}</span><span className="block text-xs text-neutral-500">{m.unit}</span></td>
           <td className="p-3">{number(m.initialStock)}</td><td className="p-3">{number(m.receivedTotal)}</td><td className="p-3">{number(m.usedTotal)}</td><td className={`p-3 font-bold ${m.stock === 0 ? "text-red-600" : "text-emerald-700"}`}>{number(m.stock)} {m.unit}</td>
-          <td className="p-3"><PhotoLink url={m.photoUrl} /></td><td className="p-3"><div className="flex flex-wrap gap-2"><button className={secondary} disabled={!admin && m.stock <= 0} onClick={() => setAction({ type: admin ? "incoming" : "usage", material: m })}>{admin ? "+ Stok masuk" : label("Pakai material", category)}</button>{admin && <><button className={secondary} onClick={() => setManagement({ material: m, mode: "edit" })}>Edit</button><button className={`${secondary} text-red-700`} onClick={() => setManagement({ material: m, mode: "delete" })}>Hapus</button></>}</div></td>
+          <td className="p-3"><PhotoLink url={m.photoUrl} /></td>{!readOnly && <td className="p-3"><div className="flex flex-wrap gap-2"><button className={secondary} disabled={!admin && m.stock <= 0} onClick={() => setAction({ type: admin ? "incoming" : "usage", material: m })}>{admin ? "+ Stok masuk" : label("Pakai material", category)}</button>{admin && <><button className={secondary} onClick={() => setManagement({ material: m, mode: "edit" })}>Edit</button><button className={`${secondary} text-red-700`} onClick={() => setManagement({ material: m, mode: "delete" })}>Hapus</button></>}</div></td>}
         </tr>)}</tbody>
       </table><p className="mt-3 text-xs text-neutral-500">* Jumlah kumulatif setelah koreksi admin. Catatan asli tetap tersedia di riwayat.</p></div>}
     </section> : <section className="space-y-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-neutral-200">
