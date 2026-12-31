@@ -9,11 +9,12 @@ export const metadata = {
   description: "Formulir pengisian laporan progres",
 };
 
-type Props = { searchParams?: { project?: string; stageId?: string } };
+type Props = { searchParams?: Promise<{ project?: string; stageId?: string }> };
 
 export default async function LaporanTahapSatu({ searchParams }: Props) {
-  const projectParam = await dashboardProject(searchParams?.project);
-  const stageId = searchParams?.stageId;
+  const params = await searchParams;
+  const projectParam = await dashboardProject(params?.project);
+  const stageId = params?.stageId;
   const backHref = projectParam === "bungtomo" || projectParam === "sampoerna" ? "/dashboard" : `/dashboard/laporan-progres?project=${projectParam}`;
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-white text-neutral-900">

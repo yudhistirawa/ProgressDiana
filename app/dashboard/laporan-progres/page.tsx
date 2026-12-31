@@ -7,10 +7,10 @@ export const metadata = {
   description: "Pilih tahap untuk melihat dan mengisi laporan progres",
 };
 
-type Props = { searchParams?: { project?: string } };
+type Props = { searchParams?: Promise<{ project?: string }> };
 
 export default async function LaporanProgres({ searchParams }: Props) {
-  const projectParam = await dashboardProject(searchParams?.project);
+  const projectParam = await dashboardProject((await searchParams)?.project);
   const usesSingleActiveForm = projectParam === "bungtomo" || projectParam === "sampoerna";
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-white text-neutral-900">

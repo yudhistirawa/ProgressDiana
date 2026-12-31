@@ -3,10 +3,10 @@ import Link from "next/link";
 import PlanningDetailClient from "@/app/components/planning/PlanningDetailClient";
 import type { ProjectKey } from "@/lib/firestore/planning";
 
-type Props = { params: { id: string }; searchParams?: { project?: string } };
+type Props = { params: { id: string }; searchParams?: Promise<{ project?: string }> };
 
 export default async function DashboardPlanningDetailPage({ params, searchParams }: Props) {
-  const projectParam = await dashboardProject(searchParams?.project);
+  const projectParam = await dashboardProject((await searchParams)?.project);
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-white text-neutral-900">
       <div className="pointer-events-none absolute inset-0 -z-10 hidden sm:block">

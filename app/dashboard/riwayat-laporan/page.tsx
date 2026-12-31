@@ -8,10 +8,10 @@ export const metadata = {
   description: "Lihat riwayat laporan progres per tahap",
 };
 
-type Props = { searchParams?: { project?: string } };
+type Props = { searchParams?: Promise<{ project?: string }> };
 
 export default async function RiwayatLaporan({ searchParams }: Props) {
-  const projectParam = await dashboardProject(searchParams?.project);
+  const projectParam = await dashboardProject((await searchParams)?.project);
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-white text-neutral-900">
       {/* Decorative background - desktop/tablet */}

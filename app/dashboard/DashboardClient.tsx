@@ -21,12 +21,16 @@ export default function DashboardClient({ initialProject, lockedToSampoerna = fa
       localStorage.setItem(PROJECT_STORAGE_KEY, "sampoerna");
       return;
     }
+    // A project explicitly present in the URL must win over a stale browser
+    // selection; otherwise a deep link can open the wrong project's form.
+    if (initialProject) {
+      setProject(initialProject);
+      localStorage.setItem(PROJECT_STORAGE_KEY, initialProject);
+      return;
+    }
     const saved = typeof window !== "undefined" ? (localStorage.getItem(PROJECT_STORAGE_KEY) as ProjectKey | null) : null;
     if (saved === "diana" || saved === "bungtomo" || saved === "bisma" || saved === "sampoerna") {
       setProject(saved);
-    } else if (initialProject) {
-      setProject(initialProject);
-      localStorage.setItem(PROJECT_STORAGE_KEY, initialProject);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialProject, lockedToSampoerna]);

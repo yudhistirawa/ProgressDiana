@@ -1,15 +1,13 @@
-"use client";
-
 import { normalizeProject } from "@/lib/projects";
 import Link from "next/link";
 import AvatarMenuClient from "@/app/admin/components/AvatarMenuClient";
 import StageReportListClient from "@/app/admin/laporan-progres/[tahap]/StageReportListClient";
 
-type Props = { params: { tahap: string }; searchParams?: { project?: string } };
+type Props = { params: { tahap: string }; searchParams?: Promise<{ project?: string }> };
 
-export default function ViewerStageDetailPage({ params, searchParams }: Props) {
+export default async function ViewerStageDetailPage({ params, searchParams }: Props) {
   const stage = params.tahap;
-  const projectParam = normalizeProject(searchParams?.project);
+  const projectParam = normalizeProject((await searchParams)?.project);
   const usesSingleActiveForm = projectParam === "bungtomo" || projectParam === "sampoerna";
 
   return (

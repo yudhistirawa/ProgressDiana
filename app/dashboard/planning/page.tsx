@@ -8,10 +8,10 @@ export const metadata = {
   description: "Lihat planning pekerjaan dan progres real harian",
 };
 
-type Props = { searchParams?: { project?: string } };
+type Props = { searchParams?: Promise<{ project?: string }> };
 
 export default async function DashboardPlanningPage({ searchParams }: Props) {
-  const projectParam = await dashboardProject(searchParams?.project);
+  const projectParam = await dashboardProject((await searchParams)?.project);
   const lockedToSampoerna = await isDashboardProjectLocked();
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-white text-neutral-900">
