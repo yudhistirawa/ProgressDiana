@@ -3,4 +3,4 @@ import { isDashboardProjectLocked } from "@/lib/serverProjectAccess";
 
 export const metadata = { title: "Stok Material dan Alat - Petugas" };
 
-export default function MaterialPage() { return <MaterialModule lockedToSampoerna={isDashboardProjectLocked()} />; }
+export default async function MaterialPage() { return <MaterialModule lockedToSampoerna={await isDashboardProjectLocked()} />; }

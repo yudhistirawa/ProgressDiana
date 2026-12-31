@@ -10,9 +10,9 @@ export const metadata = {
 
 type Props = { searchParams?: { project?: string } };
 
-export default function DashboardPlanningPage({ searchParams }: Props) {
-  const projectParam = dashboardProject(searchParams?.project);
-  const lockedToSampoerna = isDashboardProjectLocked();
+export default async function DashboardPlanningPage({ searchParams }: Props) {
+  const projectParam = await dashboardProject(searchParams?.project);
+  const lockedToSampoerna = await isDashboardProjectLocked();
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-white text-neutral-900">
       <div className="pointer-events-none absolute inset-0 -z-10 hidden sm:block">

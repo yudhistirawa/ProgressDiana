@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function TahapDetail({ params, searchParams }: Props) {
   const { tahap } = await params;
   const sp = searchParams ? await searchParams : undefined;
-  const projectParam = dashboardProject(sp?.project);
+  const projectParam = await dashboardProject(sp?.project);
   const stageIdParam = sp?.stageId;
   const backHref = projectParam === "bungtomo" || projectParam === "sampoerna" ? "/dashboard" : `/dashboard/laporan-progres?project=${projectParam}`;
 

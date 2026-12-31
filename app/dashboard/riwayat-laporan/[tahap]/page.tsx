@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function RiwayatTahap({ params, searchParams }: Props) {
   const { tahap } = await params;
   const sp = searchParams ? await searchParams : undefined;
-  const projectParam = dashboardProject(sp?.project);
+  const projectParam = await dashboardProject(sp?.project);
   const usesSingleActiveForm = projectParam === "bungtomo" || projectParam === "sampoerna";
   const label = usesSingleActiveForm ? "Riwayat Laporan" : `Riwayat Tahap ${tahap}`;
   const backHref = usesSingleActiveForm ? "/dashboard" : `/dashboard/riwayat-laporan?project=${projectParam}`;

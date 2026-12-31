@@ -10,8 +10,8 @@ export const metadata = {
 
 type Props = { searchParams?: { project?: string } };
 
-export default function RiwayatLaporan({ searchParams }: Props) {
-  const projectParam = dashboardProject(searchParams?.project);
+export default async function RiwayatLaporan({ searchParams }: Props) {
+  const projectParam = await dashboardProject(searchParams?.project);
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-white text-neutral-900">
       {/* Decorative background - desktop/tablet */}

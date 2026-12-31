@@ -11,8 +11,8 @@ export const metadata = {
 
 type Props = { searchParams?: { project?: string; stageId?: string } };
 
-export default function LaporanTahapEnam({ searchParams }: Props) {
-  const projectParam = dashboardProject(searchParams?.project);
+export default async function LaporanTahapEnam({ searchParams }: Props) {
+  const projectParam = await dashboardProject(searchParams?.project);
   const stageId = searchParams?.stageId;
   const backHref = projectParam === "bungtomo" || projectParam === "sampoerna" ? "/dashboard" : `/dashboard/laporan-progres?project=${projectParam}`;
   return (

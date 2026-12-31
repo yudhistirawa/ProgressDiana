@@ -9,8 +9,8 @@ export const metadata = {
 
 type Props = { searchParams?: { project?: string } };
 
-export default function LaporanProgres({ searchParams }: Props) {
-  const projectParam = dashboardProject(searchParams?.project);
+export default async function LaporanProgres({ searchParams }: Props) {
+  const projectParam = await dashboardProject(searchParams?.project);
   const usesSingleActiveForm = projectParam === "bungtomo" || projectParam === "sampoerna";
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-white text-neutral-900">

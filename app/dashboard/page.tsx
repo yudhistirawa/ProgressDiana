@@ -6,7 +6,7 @@ export const metadata = {
   description: "Akses fitur sistem: Laporan Progres dan Riwayat Laporan",
 };
 
-export default function DashboardPage({ searchParams }: { searchParams?: { project?: string } }) {
-  const projectParam = dashboardProjectOrUndefined(searchParams?.project);
-  return <DashboardClient initialProject={projectParam} lockedToSampoerna={isDashboardProjectLocked()} />;
+export default async function DashboardPage({ searchParams }: { searchParams?: { project?: string } }) {
+  const projectParam = await dashboardProjectOrUndefined(searchParams?.project);
+  return <DashboardClient initialProject={projectParam} lockedToSampoerna={await isDashboardProjectLocked()} />;
 }
